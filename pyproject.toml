@@ -5,4 +5,9 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "pip>=26.0.1",
+    "scenedetect[opencv-headless]>=0.6.7.1",
+    "setuptools>=80.10.2",
+    "vllm>=0.15.1",
+    "yt-dlp>=2026.2.4",
 ]

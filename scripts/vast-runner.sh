@@ -7,7 +7,7 @@
 set -euo pipefail
 
 GPU_NAME="RTX_4090"
-NUM_GPUS=1
+NUM_GPUS=4
 DISK_SIZE=500
 POLL_INTERVAL=5
 REMOTE_BASE_DIR="/workspace"

@@ -10,7 +10,7 @@ from .downloader import download_videos
 from .labeler import label_segments, segment_video
 
 device = "cuda"
-url = "https://www.youtube.com/watch?v=4AbyOqe7ggc"
+url = "https://www.youtube.com/watch?v=_TjxwUTBwx0"
 
 if __name__ == "__main__":
     pipeline = WiLorHandPose3dEstimationPipeline(
@@ -18,12 +18,18 @@ if __name__ == "__main__":
         dtype=torch.float16,
         verbose=False,
     )
+    print("Downloading video...")
+
     qwen3_8b_vl = LLM(
         model="Qwen/Qwen3-VL-8B-Instruct-FP8",
         trust_remote_code=True,
-        gpu_memory_utilization=0.7,
-        enforce_eager=False,
-        tensor_parallel_size=torch.cuda.device_count(),
+        gpu_memory_utilization=0.8,
+        enforce_eager=True,
+        tensor_parallel_size=1,
+        pipeline_parallel_size=4,
+        max_model_len=177392,
+        kv_cache_dtype="fp8",
+        calculate_kv_scales=False,
         seed=42,
     )
 
@@ -31,8 +37,9 @@ if __name__ == "__main__":
     download_videos([url], output_dir="./data", queue=queue)
     while True:
         video_path = queue.get()
+        print(f"Processing video: {video_path}")
         if video_path is None:
             break
         video_path, cuts = segment_video(video_path)
-        labels = label_segments(video_path[:1], cuts[:1], pipeline, qwen3_8b_vl)
+        labels = label_segments(video_path, cuts, pipeline, qwen3_8b_vl)
         print(labels)
